@@ -8,6 +8,7 @@ import 'package:table_calendar/src/shared/utils.dart'
     show CalendarFormat, DayBuilder;
 import 'package:table_calendar/src/widgets/custom_icon_button.dart';
 import 'package:table_calendar/src/widgets/format_button.dart';
+import 'package:table_calendar/src/unSupporttedLanguageDelegets.dart';
 
 class CalendarHeader extends StatelessWidget {
   final dynamic locale;
@@ -21,12 +22,15 @@ class CalendarHeader extends StatelessWidget {
   final ValueChanged<CalendarFormat> onFormatButtonTap;
   final Map<CalendarFormat, String> availableCalendarFormats;
   final DayBuilder? headerTitleBuilder;
+  final List<String> externalUnSupportedLanguages;
+  final  UnSupportedLanguageDelegate  unSupportedLanguageHandler;
 
   const CalendarHeader({
     super.key,
     this.locale,
     required this.focusedMonth,
     required this.calendarFormat,
+    required this.unSupportedLanguageHandler,
     required this.headerStyle,
     required this.onLeftChevronTap,
     required this.onRightChevronTap,
@@ -34,13 +38,24 @@ class CalendarHeader extends StatelessWidget {
     required this.onHeaderLongPress,
     required this.onFormatButtonTap,
     required this.availableCalendarFormats,
+    required this.externalUnSupportedLanguages,
     this.headerTitleBuilder,
   });
 
   @override
   Widget build(BuildContext context) {
-    final text = headerStyle.titleTextFormatter?.call(focusedMonth, locale) ??
+
+    late final text;
+    if(externalUnSupportedLanguages.contains(locale)) {
+      String MonthYear = DateFormat.yMMMM('en').format(focusedMonth);
+      text = unSupportedLanguageHandler.getMonthYearText(MonthYear,locale,context);
+      
+
+    }else {
+       text = headerStyle.titleTextFormatter?.call(focusedMonth, locale) ??
         DateFormat.yMMMM(locale).format(focusedMonth);
+    }
+
 
     return Container(
       decoration: headerStyle.decoration,

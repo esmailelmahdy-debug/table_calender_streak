@@ -22,6 +22,7 @@ class CellContent extends StatelessWidget {
   final bool isWeekend;
   final CalendarStyle calendarStyle;
   final CalendarBuilders calendarBuilders;
+  final List<String> unsupporetedLanguages;
 
   const CellContent({
     super.key,
@@ -39,13 +40,18 @@ class CellContent extends StatelessWidget {
     required this.isDisabled,
     required this.isHoliday,
     required this.isWeekend,
+    required this.unsupporetedLanguages,
     this.locale,
   });
 
+  bool isSupportedLanguage() {
+    return !unsupporetedLanguages.contains(locale);
+  }
   @override
   Widget build(BuildContext context) {
-    final dowLabel = DateFormat.EEEE(locale).format(day);
-    final dayLabel = DateFormat.yMMMMd(locale).format(day);
+
+    final dowLabel = DateFormat.EEEE(isSupportedLanguage() ? locale : 'en').format(day);
+    final dayLabel = DateFormat.yMMMMd(isSupportedLanguage() ? locale : 'en').format(day);
     final semanticsLabel = '$dowLabel, $dayLabel';
 
     Widget? cell =

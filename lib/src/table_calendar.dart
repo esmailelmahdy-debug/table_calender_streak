@@ -14,6 +14,7 @@ import 'package:table_calendar/src/shared/utils.dart';
 import 'package:table_calendar/src/table_calendar_base.dart';
 import 'package:table_calendar/src/widgets/calendar_header.dart';
 import 'package:table_calendar/src/widgets/cell_content.dart';
+import 'package:table_calendar/src/unSupporttedLanguageDelegets.dart';
 
 /// Signature for `onDaySelected` callback. Contains the selected day and focused day.
 typedef OnDaySelected = void Function(
@@ -38,6 +39,9 @@ class TableCalendar<T> extends StatefulWidget {
   ///
   /// If nothing is provided, a default locale will be used.
   final dynamic locale;
+
+
+  final List<String>  externalUnSupportedLanguages;
 
   /// The start of the selected day range.
   final DateTime? rangeStartDay;
@@ -84,10 +88,14 @@ class TableCalendar<T> extends StatefulWidget {
   ///   CalendarFormat.week: 'Week',
   /// }
   /// ```
+  ///
+  ///
   final Map<CalendarFormat, String> availableCalendarFormats;
 
   /// Determines the visibility of calendar header.
   final bool headerVisible;
+
+  final UnSupportedLanguageDelegate unSupportedLanguageDelegate;
 
   /// Determines the visibility of the row of days of the week.
   final bool daysOfWeekVisible;
@@ -219,7 +227,9 @@ class TableCalendar<T> extends StatefulWidget {
     required DateTime focusedDay,
     required DateTime firstDay,
     required DateTime lastDay,
+    required this.unSupportedLanguageDelegate,
     DateTime? currentDay,
+    required this.externalUnSupportedLanguages,
     this.locale,
     this.rangeStartDay,
     this.rangeEndDay,
@@ -465,6 +475,8 @@ class _TableCalendarState<T> extends State<TableCalendar<T>> {
             valueListenable: _focusedDay,
             builder: (context, value, _) {
               return CalendarHeader(
+                unSupportedLanguageHandler: widget.unSupportedLanguageDelegate,
+                externalUnSupportedLanguages: widget.externalUnSupportedLanguages,
                 headerTitleBuilder: widget.calendarBuilders.headerTitleBuilder,
                 focusedMonth: value,
                 onLeftChevronTap: _onLeftChevronTap,
@@ -628,6 +640,7 @@ class _TableCalendarState<T> extends State<TableCalendar<T>> {
         final isWeekend = _isWeekend(day, weekendDays: widget.weekendDays);
 
         final content = CellContent(
+          unsupporetedLanguages: widget.externalUnSupportedLanguages,
           key: ValueKey('CellContent-${day.year}-${day.month}-${day.day}'),
           day: day,
           focusedDay: focusedDay,
